@@ -1,0 +1,50 @@
+plugins {
+    // Fabric Loom plugin: provides Minecraft client/server setup, access
+    // mappings, mixin remapping and the `runClient` task.
+    id "fabric-loom" version "1.13.6"
+}
+
+base {
+    archivesName = "veloce-fabric-1.21.11"
+}
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://maven.terraformersmc.com/releases' }
+    // Cloth Config API (optional at runtime; detected via FabricLoader).
+    maven { url = 'https://maven.shedaniel.me/' }
+}
+
+dependencies {
+    // Minecraft dependency (version from gradle.properties: minecraft_version)
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+
+    // Yarn mappings for 1.21.11
+    mappings "net.fabricmc:yarn:1.21.11+build.6"
+
+    // Common, 100% loader-free performance utilities shared across all loaders.
+    implementation project(":common")
+
+    // Fabric Loader API (for FabricLoader, ClientModInitializer, etc.)
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+
+    // Fabric API (keybinding events, lifecycle events, etc.)
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+    // ModMenu API (for com.terraformersmc.modmenu.api.ModMenuApi).
+    // Gson is provided at compile time by the common module's compileOnly
+    // dependency and at runtime by Minecraft itself (no Jar-in-Jar).
+    modImplementation "com.terraformersmc:modmenu:17.1.0-beta.2"
+
+    // Cloth Config API (optional at runtime). modCompileOnly lets Loom remap
+    // Cloth's intermediary references to Yarn names for compilation without
+    // bundling or requiring Cloth Config at runtime.
+    modCompileOnly("me.shedaniel.cloth:cloth-config-fabric:21.11.169") {
+        transitive = false
+    }
+}
+
+// Bundle the loader-free common classes into the remapped mod jar.
+jar {
+    from(project(":common").sourceSets.main.output)
+}

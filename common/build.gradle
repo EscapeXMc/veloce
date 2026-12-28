@@ -1,0 +1,29 @@
+plugins {
+    id 'java'
+}
+
+// Common sub-project: 100% loader-free Java source set.
+// It must not import any Minecraft, Fabric, Forge or NeoForge classes.
+// The libraries below are provided at runtime by Minecraft itself and are
+// therefore only needed at compile time.
+
+group = 'com.veloce'
+version = project.findProperty('version') ?: '1.0.0'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // JSON configuration (shipped with Minecraft 1.21.11; no Jar-in-Jar)
+    compileOnly 'com.google.code.gson:gson:2.10.1'
+    // Logging facade (shipped with Minecraft)
+    compileOnly 'org.slf4j:slf4j-api:2.0.17'
+    // OpenGL bindings (shipped with Minecraft / LWJGL 3.3.3)
+    compileOnly 'org.lwjgl:lwjgl-opengl:3.3.3'
+}

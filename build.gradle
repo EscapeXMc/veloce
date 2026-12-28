@@ -1,0 +1,24 @@
+/******************************************************************************
+ * Veloce — root build.gradle
+ * Applies the common source set configuration and provides baseline
+ * conventions for all loader sub‑projects.
+ ******************************************************************************/
+
+plugins {
+    // Stonecutter preprocessor – available but opt‑in via
+    // `id 'net.mchasmani.stonecutter'` in individual sub‑projects.
+    id 'maven-publish'
+}
+
+// Repositories available to all sub‑projects
+repositories {
+    mavenCentral()
+    maven { url = "https://maven.minecraftforge.net/" }
+    gradlePluginPortal()
+}
+
+// ---------------------------------------------------------------------------
+// Publishing (optional – each sub‑project can publish independently)
+// ---------------------------------------------------------------------------
+// The root project has no Java components, so no root publication here.
+// Each sub‑project (common, fabric-1.21.11) publishes its own.

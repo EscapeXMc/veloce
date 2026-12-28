@@ -1,0 +1,21 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        maven { url = 'https://maven.fabricmc.net/' }
+    }
+}
+
+include ":common"
+include ":fabric-1.21.11"
+
+// Additional loader sub-projects can be added similarly:
+// include ":quilt-1.21.11"
+// include ":forge-1.21.11"
+// include ":neoforge-1.21.11"
+
+// ---------------------------------------------------------------------------
+// Stonecutter‑based sub‑project selection.
+// Each sub‑project directory (e.g. fabric-1.21.11/) must contain its own
+// build.gradle (or inherit the root one) and the standard Minecraft source/
+// resources folders.
+// ---------------------------------------------------------------------------

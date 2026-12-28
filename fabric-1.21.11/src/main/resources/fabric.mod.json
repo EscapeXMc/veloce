@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "veloce",
+  "version": "1.0.0",
+  "name": "Veloce",
+  "description": "Less stuttering, more frames—without touching how the game looks.",
+  "authors": [
+    "EscapeXOG",
+    "IsolateClient Mods"
+  ],
+  "license": "MIT",
+  "icon": "assets/veloce/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.veloce.VeloceMod"
+    ],
+    "modmenu": [
+      "com.veloce.VeloceModMenu"
+    ]
+  },
+  "mixins": [
+    "veloce.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.14",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "modmenu": "*",
+    "cloth-config": "*"
+  }
+}

@@ -1,0 +1,82 @@
+Veloce - Fabric 1.21.11 milestone summary
+=========================================
+
+Artifact: fabric-1.21.11/build/libs/veloce-fabric-1.21.11-1.0.0.jar
+Built with: ./gradlew :fabric-1.21.11:clean :fabric-1.21.11:build --stacktrace
+Toolchain: Gradle 8.14.8, JDK 21, Fabric Loom 1.13.6, Yarn 1.21.11+build.6
+
+The five requested fixes
+------------------------
+
+1. JSON library
+   Replaced org.json with Minecraft's bundled com.google.gson (Gson 2.10.1).
+   common/ declares it compileOnly; no Jar-in-Jar.
+
+2. Persistent ring buffer OpenGL 4.4 guard
+   common/PersistentRingBuffer.java guards glBufferStorage and
+   GL_MAP_PERSISTENT_BIT behind GL.getCapabilities().OpenGL44 (GL44 imported).
+   Below 4.4 the ring stays inactive and uploads use the vanilla path.
+
+3. veloce.mixins.json format
+   Standard schema: "required", "minVersion", "package", "compatibilityLevel",
+   "client" listing only mixin/accessor class names, and
+   "injectors": {"defaultRequire": 1}. No semicolon-separated method strings.
+
+4. ModMenu integration
+   VeloceModMenu implements com.terraformersmc.modmenu.api.ModMenuApi and
+   returns VeloceScreens::openConfig from getModConfigScreenFactory().
+   VeloceScreens picks a Cloth Config screen when Cloth is installed and
+   otherwise falls back to the built-in VeloceConfigScreen.
+
+5. Screen mixin signature
+   ScreenMixin targets render(Lnet/minecraft/client/gui/DrawContext;IIF)V
+   (the 1.21.11 DrawContext signature) at TAIL.
+
+Architecture
+------------
+
+common/ (100% loader-free, Java 8 bytecode, compileOnly deps only):
+  VersionInfo, VeloceConfig, GlStateCache, PersistentRingBuffer, SoaParticlePool
+
+fabric-1.21.11/ (client-only):
+  VeloceMod            ClientModInitializer; F6 debug HUD, F7 config, lifecycle
+  VeloceModMenu        ModMenuApi
+  VeloceScreens        Optional Cloth Config detection and screen routing
+  VeloceClothConfigScreen  Cloth Config screen (compileOnly dependency, not bundled)
+  VeloceOptionMath     Power-of-two slider exponent helpers
+  VeloceConfigScreen   Built-in settings screen (presets, toggles, sliders, tooltips)
+  DebugHudOverlay      FPS / 1% low / GL cache / staging / particles / compat mods
+  VeloceRuntime        Render-thread wiring and frame statistics
+  CompatGuard          sodium, iris, lithium, ferritecore, immediatelyfast, vulkanmod
+  mixin/               GlStateManagerMixin, BufferStagingMixin, MinecraftClientMixin,
+                       InGameHudMixin, ScreenMixin, ParticleManagerMixin,
+                       ParticleRendererMixin, ParticleAccessor, ParticleManagerAccessor
+
+Mixins are remapped to intermediary by Loom's remapJar, so no refmap file is
+needed or referenced.
+
+Build output (verbatim summary from last clean build)
+------------------------------------------------------
+
+> Task :fabric-1.21.11:clean
+> Task :common:compileJava UP-TO-DATE
+> Task :fabric-1.21.11:compileJava
+> Task :fabric-1.21.11:processResources
+> Task :fabric-1.21.11:jar
+> Task :fabric-1.21.11:remapJar
+> Task :fabric-1.21.11:assemble
+> Task :fabric-1.21.11:build
+
+BUILD SUCCESSFUL in 7s
+9 actionable tasks: 7 executed, 2 up-to-date
+
+Verification notes
+------------------
+
+- Jar contents inspected with `jar tf`: common classes, fabric-1.21.11 classes,
+  mixins, fabric.mod.json, veloce.mixins.json and lang file are present.
+- Remapped mixin annotations inspected with `javap -v`: targets resolve to
+  intermediary names (e.g. ScreenMixin -> method_25394(Lnet/minecraft/class_332;IIF)V).
+- `runClient` smoke test could not complete in this environment because Loom's
+  downloadAssets task failed (network download failure); no in-game test has
+  been performed yet.
